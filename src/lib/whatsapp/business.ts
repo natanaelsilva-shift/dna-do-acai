@@ -2,8 +2,7 @@ import {
   WHATSAPP_BUSINESS_PHONE_NUMBER,
   type CreateOrderPayload,
 } from "@/data/orders";
-
-const WHATSAPP_CLOUD_API_VERSION = "v21.0";
+import { getWhatsAppCloudConfig, missingSendSettings } from "@/lib/whatsapp/cloud-api";
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat("pt-BR", {
@@ -53,14 +52,16 @@ function buildOrderMessagePreview(order: CreateOrderPayload) {
 }
 
 export function getWhatsAppBusinessConfig() {
+  const cloud = getWhatsAppCloudConfig();
   return {
-    apiVersion: WHATSAPP_CLOUD_API_VERSION,
+    apiVersion: cloud.apiVersion,
     businessPhoneNumber:
       process.env.WHATSAPP_BUSINESS_PHONE_NUMBER ?? WHATSAPP_BUSINESS_PHONE_NUMBER,
-    phoneNumberId: process.env.WHATSAPP_BUSINESS_PHONE_NUMBER_ID ?? "",
-    businessAccountId: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID ?? "",
-    accessTokenConfigured: Boolean(process.env.WHATSAPP_BUSINESS_ACCESS_TOKEN),
-    orderTemplateName: process.env.WHATSAPP_ORDER_TEMPLATE_NAME ?? "pedido_recebido",
+    phoneNumberId: cloud.phoneNumberId,
+    businessAccountId: cloud.businessAccountId,
+    accessTokenConfigured: Boolean(cloud.accessToken),
+    orderTemplateName: cloud.customerTemplate,
+    readyToSend: missingSendSettings(cloud).length === 0,
   };
 }
 
@@ -76,6 +77,6 @@ export function buildWhatsAppBusinessOrderPayload(order: CreateOrderPayload) {
     templateName: config.orderTemplateName,
     recipientPhone: order.customerPhone.replace(/\D/g, ""),
     messagePreview: buildOrderMessagePreview(order),
-    readyToSend: Boolean(config.phoneNumberId && config.accessTokenConfigured),
+    readyToSend: config.readyToSend,
   };
 }

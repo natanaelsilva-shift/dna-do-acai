@@ -31,6 +31,8 @@ const env = {
   ...process.env, NODE_ENV: "development", NEXT_TELEMETRY_DISABLED: "1",
   NEXT_PUBLIC_SUPABASE_URL: backendUrl, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_only",
   SUPABASE_SECRET_KEY: "sb_secret_test_only", DNA_TEST_CLOCK_FILE: clockFile,
+  // O fluxo cria dezenas de pedidos do mesmo telefone e IP; os limites têm testes próprios.
+  DNA_ORDER_IP_LIMIT: "1000", DNA_ORDER_PHONE_LIMIT: "1000",
   NEXT_PUBLIC_DNA_PROMOTION_TEST_START_AT: new Date(start).toISOString(),
   NEXT_PUBLIC_DNA_PROMOTION_TEST_END_AT: new Date(end).toISOString(),
   NODE_OPTIONS: `--import="${new URL("../tests/server-clock.mjs", import.meta.url).href}"`,

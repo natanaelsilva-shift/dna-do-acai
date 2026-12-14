@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
 import { SiteFooter } from "@/components/footer/SiteFooter";
 import { AcaiExperience } from "@/components/acai-experience/AcaiExperience";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { SeasonProvider } from "@/components/seasonal/SeasonProvider";
+import { SeasonalSection } from "@/components/seasonal/SeasonalSection";
 import { StoreOverlays } from "@/components/store/StoreOverlays";
 import { StoreProvider } from "@/components/store/StoreProvider";
+import { buildSeason, resolveSeason } from "@/data/seasonal";
+import { baseOpenGraph, baseTwitter } from "@/data/site";
 import { getStoreStatus } from "@/lib/store-status/server";
 import { BrandSection } from "@/sections/BrandSection";
 import { DnaWave } from "@/sections/DnaWave";
@@ -11,6 +17,31 @@ import { MenuSection } from "@/sections/MenuSection";
 import { MonteSection } from "@/sections/MonteSection";
 
 export const dynamic = "force-dynamic";
+
+type HomeProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+async function getRequestTime() {
+  await connection();
+  return Date.now();
+}
+
+// Tema de festas pela data de São Paulo; `?festas=natal|ano-novo|off` pré-visualiza.
+async function getSeason(searchParams: HomeProps["searchParams"]) {
+  const [now, params] = await Promise.all([getRequestTime(), searchParams]);
+  return resolveSeason(now, params.festas);
+}
+
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+  const season = await getSeason(searchParams);
+  if (!season) return {};
+  const { metaTitle: title, metaDescription: description } = buildSeason(season);
+  return {
+    title,
+    description,
+    openGraph: { ...baseOpenGraph, title, description },
+    twitter: { ...baseTwitter, title, description },
+  };
+}
 
 // Esconde a cena da intro antes do primeiro paint (só quando há movimento).
 const introPendingScript =
@@ -32,27 +63,33 @@ const storeJsonLd = {
   sameAs: ["https://www.instagram.com/dnadoacai/"],
 };
 
-export default async function Home() {
-  const initialStoreStatus = await getStoreStatus().catch(() => undefined);
+export default async function Home({ searchParams }: HomeProps) {
+  const [initialStoreStatus, season] = await Promise.all([
+    getStoreStatus().catch(() => undefined),
+    getSeason(searchParams),
+  ]);
 
   return (
-    <StoreProvider initialStoreStatus={initialStoreStatus}>
-      <main className="dna-store min-h-screen overflow-x-clip">
-        <script dangerouslySetInnerHTML={{ __html: introPendingScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
-        />
-        <SiteHeader />
-        <AcaiExperience />
-        <DnaWave className="z-30 -mt-[42svh] lg:-mt-[56svh]" />
-        <MonteSection />
-        <MenuSection />
-        <BrandSection />
-        <FinalCta />
-        <SiteFooter />
-        <StoreOverlays />
-      </main>
-    </StoreProvider>
+    <SeasonProvider season={season}>
+      <StoreProvider initialStoreStatus={initialStoreStatus}>
+        <main className="dna-store min-h-screen overflow-x-clip" data-season={season?.id}>
+          <script dangerouslySetInnerHTML={{ __html: introPendingScript }} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
+          />
+          <SiteHeader />
+          <AcaiExperience />
+          <DnaWave className="z-30 -mt-[42svh] lg:-mt-[56svh]" />
+          <MonteSection />
+          <SeasonalSection />
+          <MenuSection />
+          <BrandSection />
+          <FinalCta season={season} />
+          <SiteFooter season={season} />
+          <StoreOverlays />
+        </main>
+      </StoreProvider>
+    </SeasonProvider>
   );
 }

@@ -52,6 +52,10 @@ export function createIsolatedBackend(db) {
         const condition=url.searchParams.get(column);if(!condition.startsWith("eq."))throw new Error("Unsupported filter");
         values.push(condition.slice(3));filters.push(column+"=$"+values.length);
       }
+      if(url.searchParams.has("created_at")){
+        const condition=url.searchParams.get("created_at");if(!condition.startsWith("gte."))throw new Error("Unsupported filter");
+        values.push(condition.slice(4));filters.push("created_at>=$"+values.length);
+      }
       let sql="select * from "+table;
       if(req.method==="PATCH"){
         const permitted=table==="orders"?["status","updated_at","delivery_fee","total"]:table==="store_settings"?["status","updated_at"]:["snapshot","updated_at"];

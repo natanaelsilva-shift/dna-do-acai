@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { ClientPwaInstall } from "@/components/ClientPwaInstall";
 import { WHATSAPP_BUSINESS_PHONE_NUMBER } from "@/data/orders";
+import { buildSeason, type SeasonState } from "@/data/seasonal";
 
 // Contato e informações da loja. O link de WhatsApp é só para falar com a
 // loja — o pedido continua sendo enviado pelo checkout do site.
-export function SiteFooter() {
+export function SiteFooter({ season: seasonState = null }: { season?: SeasonState | null }) {
+  const season = seasonState ? buildSeason(seasonState) : null;
   return (
     <footer
       id="contato"
@@ -17,6 +19,12 @@ export function SiteFooter() {
             <p className="dna-title text-3xl uppercase">DNA do Açaí</p>
           </div>
           <p className="mt-4 text-dna-cream/70">Açaí de verdade, do seu jeito.</p>
+          {season ? (
+            <p className="mt-3 font-semibold text-[#f3d27a]">
+              <span aria-hidden="true">{season.id === "natal" ? "🎄 " : "🥂 "}</span>
+              {season.footerGreeting}
+            </p>
+          ) : null}
           <ClientPwaInstall className="mt-6 grid w-fit" noteClassName="text-dna-cream/60" />
         </div>
 
@@ -49,6 +57,7 @@ export function SiteFooter() {
         <div>
           <h2 className="dna-title text-xl">Horário</h2>
           <p className="mt-4 text-dna-cream/80">Das 14h até a madrugada.</p>
+          {season?.holidayNotice ? <p className="mt-3 text-[#f3d27a]">{season.holidayNotice}</p> : null}
           <p className="mt-3 text-dna-cream/60">Também no iFood e no 99Food.</p>
         </div>
       </div>

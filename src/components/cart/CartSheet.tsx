@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { DeliveryMethod, OrderCustomizationLine, PaymentMethod } from "@/data/orders";
 import { useCart } from "@/components/cart/CartProvider";
 import { useCheckout } from "@/components/checkout/CheckoutProvider";
+import { useSeason } from "@/components/seasonal/SeasonProvider";
 import { useStore } from "@/components/store/StoreProvider";
 import { ProductArt } from "@/components/product/ProductArt";
 import { useDialog } from "@/hooks/useDialog";
@@ -96,6 +97,7 @@ function BagStep({ onClose, onContinue }: { onClose: () => void; onContinue: () 
   const { cartItems, totalItems, totalPrice, incrementCartItem, decrementCartItem, clearCart, priceNotice } = useCart();
   const { submitState, submitMessage } = useCheckout();
   const { products } = useStore();
+  const season = useSeason();
 
   if (submitState === "success" && totalItems === 0) {
     return (
@@ -108,6 +110,7 @@ function BagStep({ onClose, onContinue }: { onClose: () => void; onContinue: () 
           <p role="status" className="text-lg leading-relaxed">
             {submitMessage}
           </p>
+          {season ? <p className="font-semibold text-dna-berry">{season.successGreeting}</p> : null}
           <button type="button" onClick={onClose} className="dna-btn dna-btn-primary">
             Voltar ao cardápio
           </button>

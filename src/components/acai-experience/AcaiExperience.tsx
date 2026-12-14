@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { createPowderField, type PowderField } from "@/animations/powder";
 import { heroAssets, ingredientCues } from "@/data/experience";
+import { SeasonalParticles } from "@/components/seasonal/SeasonalParticles";
+import { useSeason } from "@/components/seasonal/SeasonProvider";
 import {
   canStreamHeroVideo,
   detectExperienceTier,
@@ -29,6 +31,7 @@ export function AcaiExperience() {
   const rootRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const season = useSeason();
 
   useEffect(() => {
     const root = rootRef.current;
@@ -359,6 +362,9 @@ export function AcaiExperience() {
             className="ax-rim ax-intro absolute inset-x-0 bottom-0 h-[45%] bg-[radial-gradient(60%_80%_at_50%_100%,rgb(47_125_79/0.28)_0%,transparent_70%)]"
             aria-hidden="true"
           />
+          {season ? (
+            <SeasonalParticles season={season.id} className="absolute inset-0 size-full" />
+          ) : null}
 
           {/*
             Composição em coluna. Ordem visual (flex `order`): marca → copo →
@@ -370,9 +376,17 @@ export function AcaiExperience() {
             {/* Slogan — visível desde o primeiro paint, "acende" na intro */}
             <h1 id="hero-title" className="contents">
               <span className="ax-s-brand order-1 flex shrink-0 justify-center overflow-hidden">
-                <span className="ax-brand ax-intro block text-sm font-semibold tracking-[0.02em] text-dna-orchid sm:text-base">
-                  DNA do Açaí
-                </span>
+                {season ? (
+                  <span className="ax-brand ax-intro dna-festive-eyebrow">
+                    <span aria-hidden="true">✦</span>
+                    {season.eyebrow}
+                    <span aria-hidden="true">✦</span>
+                  </span>
+                ) : (
+                  <span className="ax-brand ax-intro block text-sm font-semibold tracking-[0.02em] text-dna-orchid sm:text-base">
+                    DNA do Açaí
+                  </span>
+                )}
               </span>
               <span className="ax-s-line-a relative z-0 order-3 -mt-[6svh] block w-full shrink-0 text-center lg:-mt-[9svh]">
                 <span className="ax-line-inner dna-display block text-[clamp(2.6rem,14vw,5.5rem)] uppercase lg:text-[min(9vw,13.5svh)]">
@@ -460,8 +474,8 @@ export function AcaiExperience() {
             <div className="ax-s-copy relative z-20 order-5 mt-[2.5svh] w-full shrink-0 lg:mt-[3svh]">
               <div className="dna-shell flex flex-col items-center gap-5 text-center lg:gap-6">
                 <p className="ax-desc ax-intro dna-lede mx-auto max-w-[40ch] text-dna-cream/80 max-lg:text-[0.95rem] [@media(max-height:820px)]:hidden">
-                  Monte sua combinação favorita e transforme cada copo em uma
-                  experiência única.
+                  {season?.heroLede ??
+                    "Monte sua combinação favorita e transforme cada copo em uma experiência única."}
                 </p>
                 <div className="ax-cta ax-intro grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:justify-center">
                   <a href="#monte" className="dna-btn dna-btn-primary">

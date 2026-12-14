@@ -45,3 +45,5 @@ ou impressões reais. A integração requer Chromium disponível pelo Playwright
 - [Auditoria funcional, configuração externa e lançamento](docs/AUDITORIA-FUNCIONAL.md)
 - [Regras e horários da promoção de 72 horas](docs/PROMOCAO-72H.md)
 - [Configuração do PrintNode](docs/PRINTNODE.md)
+- [Tema de Natal/Ano Novo e limites anti-spam](docs/TEMA-FESTAS.md)
+- [Pedidos no WhatsApp: aviso automático da loja e confirmação ao cliente](docs/WHATSAPP-PEDIDOS.md)

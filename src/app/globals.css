@@ -482,3 +482,139 @@ html.dna-intro-pending .ax-cup {
 .dna-fade-in {
   animation: dna-fade 300ms ease both;
 }
+
+/* ==========================================================================
+   Tema de festas (Natal e Ano Novo) — ativo só com data-season na página.
+   Ver src/data/seasonal.ts.
+   ========================================================================== */
+
+@keyframes dna-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Pisca-pisca: fio + duas famílias de lâmpadas que acendem em fases opostas. */
+.dna-lights {
+  height: 16px;
+}
+
+.dna-lights > span {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-position: center top;
+  background-size: 112px 16px;
+}
+
+.dna-lights-wire {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='16' viewBox='0 0 112 16'><path d='M0 1.5Q56 9 112 1.5' fill='none' stroke='%233c5a46' stroke-width='1.2'/></svg>");
+}
+
+.dna-lights-a {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='16' viewBox='0 0 112 16'><g transform='rotate(-8 14 3.14)'><ellipse cx='14' cy='8.74' rx='6' ry='6.6' fill='%23ffd36b' opacity='.22'/><rect x='12.4' y='2.54' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='14' cy='8.74' rx='2.7' ry='3.6' fill='%23ffd36b'/><ellipse cx='13.1' cy='7.54' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g><g transform='rotate(6 70 5.02)'><ellipse cx='70' cy='10.62' rx='6' ry='6.6' fill='%23ff5a6b' opacity='.22'/><rect x='68.4' y='4.42' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='70' cy='10.62' rx='2.7' ry='3.6' fill='%23ff5a6b'/><ellipse cx='69.1' cy='9.42' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g></svg>");
+  animation: dna-twinkle 2.8s ease-in-out infinite;
+}
+
+.dna-lights-b {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='16' viewBox='0 0 112 16'><g transform='rotate(7 42 5.02)'><ellipse cx='42' cy='10.62' rx='6' ry='6.6' fill='%236ee39b' opacity='.22'/><rect x='40.4' y='4.42' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='42' cy='10.62' rx='2.7' ry='3.6' fill='%236ee39b'/><ellipse cx='41.1' cy='9.42' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g><g transform='rotate(-6 98 3.14)'><ellipse cx='98' cy='8.74' rx='6' ry='6.6' fill='%23fff2c9' opacity='.22'/><rect x='96.4' y='2.54' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='98' cy='8.74' rx='2.7' ry='3.6' fill='%23fff2c9'/><ellipse cx='97.1' cy='7.54' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g></svg>");
+  animation: dna-twinkle 2.8s ease-in-out -1.4s infinite;
+}
+
+.dna-lights[data-lights="ano-novo"] .dna-lights-a {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='16' viewBox='0 0 112 16'><g transform='rotate(-8 14 3.14)'><ellipse cx='14' cy='8.74' rx='6' ry='6.6' fill='%23ffd36b' opacity='.22'/><rect x='12.4' y='2.54' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='14' cy='8.74' rx='2.7' ry='3.6' fill='%23ffd36b'/><ellipse cx='13.1' cy='7.54' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g><g transform='rotate(6 70 5.02)'><ellipse cx='70' cy='10.62' rx='6' ry='6.6' fill='%23fff2c9' opacity='.22'/><rect x='68.4' y='4.42' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='70' cy='10.62' rx='2.7' ry='3.6' fill='%23fff2c9'/><ellipse cx='69.1' cy='9.42' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g></svg>");
+}
+
+.dna-lights[data-lights="ano-novo"] .dna-lights-b {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='112' height='16' viewBox='0 0 112 16'><g transform='rotate(7 42 5.02)'><ellipse cx='42' cy='10.62' rx='6' ry='6.6' fill='%23f3c15a' opacity='.22'/><rect x='40.4' y='4.42' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='42' cy='10.62' rx='2.7' ry='3.6' fill='%23f3c15a'/><ellipse cx='41.1' cy='9.42' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g><g transform='rotate(-6 98 3.14)'><ellipse cx='98' cy='8.74' rx='6' ry='6.6' fill='%23ffe9a8' opacity='.22'/><rect x='96.4' y='2.54' width='3.2' height='2.6' rx='.6' fill='%232c3a30'/><ellipse cx='98' cy='8.74' rx='2.7' ry='3.6' fill='%23ffe9a8'/><ellipse cx='97.1' cy='7.54' rx='.8' ry='1.3' fill='%23fff' opacity='.55'/></g></svg>");
+}
+
+@layer components {
+  /* Selo do tema (hero, cardápio, seção de festas). */
+  .dna-festive-eyebrow,
+  .dna-season-chip {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(215 169 72 / 0.38);
+    background: rgb(215 169 72 / 0.12);
+    color: #f3d27a;
+    font-weight: 700;
+  }
+
+  .dna-festive-eyebrow {
+    padding: 0.45rem 0.95rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .dna-season-chip {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Fundo da vitrine de festas: luzes vermelha, verde e dourada sobre o açaí. */
+  .dna-festive {
+    background:
+      radial-gradient(55% 60% at 8% 100%, rgb(214 59 77 / 0.2) 0%, transparent 70%),
+      radial-gradient(50% 55% at 95% 5%, rgb(47 125 79 / 0.32) 0%, transparent 70%),
+      radial-gradient(45% 45% at 60% 40%, rgb(215 169 72 / 0.09) 0%, transparent 70%),
+      var(--color-dna-night);
+  }
+
+  .dna-festive[data-season="ano-novo"] {
+    background:
+      radial-gradient(60% 60% at 10% 100%, rgb(215 169 72 / 0.22) 0%, transparent 70%),
+      radial-gradient(50% 55% at 92% 5%, rgb(185 138 196 / 0.24) 0%, transparent 70%),
+      var(--color-dna-night);
+  }
+
+  .dna-countdown-cell {
+    border-radius: var(--radius-panel);
+    border: 1px solid rgb(246 240 230 / 0.1);
+    background: linear-gradient(180deg, rgb(42 18 48 / 0.92) 0%, rgb(31 13 36 / 0.92) 100%);
+    padding: 1.1rem 0.5rem 1rem;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+  }
+
+  .dna-countdown-cell:first-child .dna-price {
+    color: #f3d27a;
+  }
+
+  .dna-countdown-done {
+    color: #f3d27a;
+  }
+
+  /* Card de presente: filete dourado e laço no canto. */
+  .dna-gift {
+    box-shadow: var(--shadow-card), inset 0 0 0 1px rgb(215 169 72 / 0.2);
+  }
+
+  .dna-gift-ornament {
+    position: absolute;
+    left: -0.55rem;
+    top: -1.15rem;
+    z-index: 2;
+    width: 4.25rem;
+    height: auto;
+    transform: rotate(-14deg);
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
+    pointer-events: none;
+  }
+
+  .dna-gift-ornament-star {
+    left: 0.4rem;
+    top: -0.85rem;
+    width: 2.6rem;
+    color: #f3d27a;
+  }
+}

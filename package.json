@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --import ./tests/register.mjs --test tests/promotion.test.mjs tests/database.test.mjs tests/audit.test.mjs tests/atendeia.test.mjs",
+    "test": "node --import ./tests/register.mjs --test tests/promotion.test.mjs tests/database.test.mjs tests/audit.test.mjs tests/atendeia.test.mjs tests/seasonal.test.mjs tests/rate-limit.test.mjs tests/whatsapp.test.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -13,26 +13,26 @@
     "test:promotion:integration": "node --import ./tests/register.mjs tests/integration.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "latest",
-    "@supabase/supabase-js": "latest",
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.105.4",
     "gsap": "^3.15.0",
-    "next": "latest",
+    "next": "16.2.6",
     "qz-tray": "^2.2.6",
-    "react": "latest",
-    "react-dom": "latest"
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.10",
     "@playwright/test": "^1.64.1",
-    "@tailwindcss/postcss": "latest",
-    "@types/node": "latest",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/node": "^25.7.0",
     "@types/qz-tray": "^2.2.2",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "eslint": "latest",
-    "eslint-config-next": "latest",
-    "postcss": "latest",
-    "tailwindcss": "latest",
-    "typescript": "latest"
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.2.6",
+    "postcss": "^8.5.14",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3"
   }
 }

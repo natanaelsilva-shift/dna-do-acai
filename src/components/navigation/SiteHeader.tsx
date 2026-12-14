@@ -4,6 +4,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { ClientPwaInstall } from "@/components/ClientPwaInstall";
+import { FestiveLights } from "@/components/seasonal/FestiveLights";
+import { LogoOrnament } from "@/components/seasonal/LogoOrnament";
+import { useSeason } from "@/components/seasonal/SeasonProvider";
 import { formatCurrency } from "@/lib/format/currency";
 
 const navLinks = [
@@ -16,7 +19,12 @@ const navLinks = [
 
 export function SiteHeader() {
   const { totalItems, totalPrice, openCartDrawer } = useCart();
+  const season = useSeason();
   const [scrolled, setScrolled] = useState(false);
+  // Na temporada, a vitrine de festas entra logo depois de "Início".
+  const links = season
+    ? [navLinks[0], { href: "#festas", label: season.navLabel }, ...navLinks.slice(1)]
+    : navLinks;
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -49,7 +57,7 @@ export function SiteHeader() {
         Pular para o cardápio
       </a>
       <div className="dna-shell flex h-16 items-center justify-between gap-4 lg:h-20">
-        <a href="#inicio" className="flex shrink-0 items-center gap-3" aria-label="DNA do Açaí, início">
+        <a href="#inicio" className="relative flex shrink-0 items-center gap-3" aria-label="DNA do Açaí, início">
           <Image
             src="/images/logo-dna-acai.png"
             alt=""
@@ -58,11 +66,21 @@ export function SiteHeader() {
             priority
             className="size-10 object-contain lg:size-12"
           />
+          {season ? (
+            <LogoOrnament
+              season={season.id}
+              className={
+                season.id === "natal"
+                  ? "absolute -right-3 -top-3 w-8 rotate-[14deg] lg:-right-3.5 lg:w-9"
+                  : "absolute -right-2 -top-1.5 w-5 lg:w-6"
+              }
+            />
+          ) : null}
         </a>
 
         <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex items-center gap-8 text-[0.95rem] font-medium text-dna-cream/75">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <a className="transition-colors hover:text-dna-cream" href={link.href}>
                   {link.label}
@@ -119,7 +137,7 @@ export function SiteHeader() {
       {menuOpen ? (
         <nav id="menu-mobile" aria-label="Menu" className="dna-shell pb-5 lg:hidden">
           <ul className="grid gap-1 border-t border-dna-cream/10 pt-3">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
@@ -141,6 +159,8 @@ export function SiteHeader() {
           <ClientPwaInstall className="mt-4 grid" noteClassName="text-dna-cream/70" />
         </nav>
       ) : null}
+
+      {season ? <FestiveLights season={season.id} className="absolute inset-x-0 top-full -mt-px" /> : null}
     </header>
   );
 }

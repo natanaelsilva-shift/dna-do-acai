@@ -3,6 +3,8 @@
 import type { Product } from "@/data/menu";
 import { featuredProductIds } from "@/data/product-visuals";
 import { ProductCard } from "@/components/product/ProductCard";
+import { useSeason } from "@/components/seasonal/SeasonProvider";
+import { formatCountdown } from "@/data/seasonal";
 import { useStore } from "@/components/store/StoreProvider";
 import { usePromotionClock } from "@/components/store/PromotionProvider";
 import { formatPromotionRemaining, isPromotionActive } from "@/lib/catalog/pricing";
@@ -31,6 +33,7 @@ const categoryPresentation: Record<string, { anchor: string; title: string; lede
 export function MenuSection() {
   const { categories, products, isStoreOpen, storeStatusLabel, storeUnavailableMessage } = useStore();
   const { now } = usePromotionClock();
+  const season = useSeason();
   const hasPromotion = products.some((product) => isPromotionActive(product, now));
 
   const featured = featuredProductIds
@@ -40,11 +43,12 @@ export function MenuSection() {
   const groups = categories
     .map((category) => {
       const presentation = categoryPresentation[category.id];
+      const seasonalLede = season && category.id === "combos" ? season.combosLede : undefined;
       return {
         id: category.id,
         anchor: presentation?.anchor ?? category.id,
         title: presentation?.title ?? category.name,
-        lede: presentation?.lede ?? category.description,
+        lede: seasonalLede ?? presentation?.lede ?? category.description,
         products: products.filter((product) => product.categoryId === category.id),
       };
     })
@@ -63,17 +67,25 @@ export function MenuSection() {
               escolhe ao personalizar.
             </p>
           </div>
-          <p
-            className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
-              isStoreOpen ? "bg-dna-leaf/20 text-dna-sprout" : "bg-red-500/15 text-red-300"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`size-2 rounded-full ${isStoreOpen ? "bg-dna-sprout" : "bg-red-400"}`}
-            />
-            {storeStatusLabel}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            {season ? (
+              <a href="#festas" className="dna-season-chip">
+                <span aria-hidden="true">{season.id === "natal" ? "🎄" : "🥂"}</span>
+                {formatCountdown(season, now)}
+              </a>
+            ) : null}
+            <p
+              className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+                isStoreOpen ? "bg-dna-leaf/20 text-dna-sprout" : "bg-red-500/15 text-red-300"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2 rounded-full ${isStoreOpen ? "bg-dna-sprout" : "bg-red-400"}`}
+              />
+              {storeStatusLabel}
+            </p>
+          </div>
         </header>
 
         {hasPromotion ? (
@@ -95,6 +107,13 @@ export function MenuSection() {
         className="dna-glass sticky top-16 z-30 mt-10 border-x-0 lg:top-20"
       >
         <ul className="dna-shell flex gap-2 overflow-x-auto py-3 [scrollbar-width:none]">
+          {season ? (
+            <li>
+              <a href="#festas" className="dna-chip whitespace-nowrap border-dna-gold/50 text-[#f3d27a]">
+                {season.navLabel}
+              </a>
+            </li>
+          ) : null}
           {featured.length > 0 ? (
             <li>
               <a href="#favoritos" className="dna-chip whitespace-nowrap">
@@ -116,7 +135,7 @@ export function MenuSection() {
         <div id="favoritos" className="scroll-mt-36 pt-16 lg:pt-24">
           <div className="dna-shell">
             <h3 className="dna-display text-[clamp(2.5rem,6vw,5.5rem)] uppercase">
-              Os favoritos da DNA.
+              {season?.favoritesTitle ?? "Os favoritos da DNA."}
             </h3>
           </div>
           <ul className="dna-shell mt-4 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-6 [scrollbar-width:none] lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible">

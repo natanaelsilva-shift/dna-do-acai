@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getPublishedCatalog } from "@/lib/catalog/server";
 import { getStoreStatus } from "@/lib/store-status/server";
 import { OrderValidationError, validateCheckout } from "@/lib/checkout/validation";
@@ -7,6 +7,7 @@ import { createOrderWriter } from "@/lib/supabase/order-writer";
 import { ORDER_ORIGIN, ProtocolError, publicItems, quoteProtocolItems } from "@/lib/integrations/atendeia/protocol";
 import { parseJsonObject, readSignedRequest } from "@/lib/integrations/atendeia/server";
 import { apiError, assertUuid, HttpError, noStore } from "@/lib/server/http";
+import { notifyNewOrder } from "@/lib/whatsapp/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,8 @@ export async function POST(request: Request) {
         },
       },
     });
+    // A loja também recebe o aviso no WhatsApp; o cliente já foi atendido pelo AtendeIA.
+    if (saved.created) after(() => notifyNewOrder(order, saved.order.order_number, { channel: "whatsapp", confirmCustomer: false }));
     return NextResponse.json({ order: saved.order, duplicate: !saved.created, items: publicItems(quote.items), subtotal: quote.subtotal, total: quote.total }, { status: saved.created ? 201 : 200, headers: noStore });
   } catch (error) {
     if (error instanceof ProtocolError) return NextResponse.json({ error: error.message, code: error.code }, { status: 400, headers: noStore });

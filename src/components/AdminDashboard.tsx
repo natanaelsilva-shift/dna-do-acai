@@ -33,7 +33,6 @@ import {
 import {
   isAtendeiaOrder,
   ORDER_STATUSES,
-  WHATSAPP_BUSINESS_PHONE_NUMBER,
   type OrderRecord,
   type OrderStatus,
 } from "@/data/orders";
@@ -1875,7 +1874,7 @@ function SettingsPanel({
       {printerSettings}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <SettingsCard title="Dados da loja" description="Identidade e informações públicas." />
-        <SettingsCard title="WhatsApp" description={`Atendimento: ${WHATSAPP_BUSINESS_PHONE_NUMBER}`} />
+        <WhatsAppSettingsCard />
         <SettingsCard title="Instagram" description="Dados de contato e rede social." />
         <SettingsCard title="Horário de funcionamento" description="Consulte e organize os horários da loja." />
         <SettingsCard title="Status da loja" description={!isStoreStatusKnown ? "Não foi possível consultar o banco de dados. Você pode tentar abrir a loja novamente." : isStoreOpen ? "A loja está recebendo pedidos." : "Novos pedidos estão bloqueados."} actionLabel={isStoreOpen ? "Fechar loja" : "Abrir loja"} onAction={onToggleStore} />
@@ -1896,6 +1895,127 @@ function SettingsPanel({
         </div>
       </section>
     </div>
+  );
+}
+
+type WhatsAppSetupStatus = {
+  configured: boolean;
+  missing: string[];
+  storeAlertPhone: string | null;
+  customerConfirmation: boolean;
+  canManageTemplates: boolean;
+  templates: { name: string; status: string; rejectedReason?: string }[] | null;
+  templatesError: string | null;
+};
+
+const whatsAppTemplateLabels: Record<string, string> = {
+  APPROVED: "aprovado",
+  PENDING: "em análise na Meta",
+  REJECTED: "recusado",
+  MISSING: "ainda não criado",
+  PAUSED: "pausado pela Meta",
+  DISABLED: "desativado",
+};
+
+async function fetchWhatsAppSetup(): Promise<{ status: WhatsAppSetupStatus } | { error: string }> {
+  try {
+    const response = await fetch("/api/whatsapp/setup", { cache: "no-store" });
+    const body = (await response.json()) as WhatsAppSetupStatus & { error?: string };
+    if (!response.ok) return { error: body.error ?? "Não foi possível consultar o WhatsApp." };
+    return { status: body };
+  } catch {
+    return { error: "Não foi possível consultar o WhatsApp." };
+  }
+}
+
+// Avisos de pedido no WhatsApp da loja (API oficial da Meta). As credenciais
+// ficam só no servidor (Vercel); aqui só aparecem a situação e as ações.
+function WhatsAppSettingsCard() {
+  const [status, setStatus] = useState<WhatsAppSetupStatus | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const apply = useCallback((result: Awaited<ReturnType<typeof fetchWhatsAppSetup>>) => {
+    if ("error" in result) setMessage(result.error);
+    else setStatus(result.status);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void fetchWhatsAppSetup().then((result) => {
+      if (active) apply(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [apply]);
+
+  const load = async () => apply(await fetchWhatsAppSetup());
+
+  const run = async (action: "create-templates" | "send-test") => {
+    setBusy(true);
+    setMessage(action === "send-test" ? "Enviando mensagem de teste..." : "Enviando os modelos para a Meta...");
+    try {
+      const response = await fetch("/api/whatsapp/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const body = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) throw new Error(body.error ?? "A Meta recusou a solicitação.");
+      setMessage(body.message ?? "Pronto.");
+      await load();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível falar com a Meta.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const templates = status?.templates ?? [];
+  const missingTemplates = templates.some((template) => template.status === "MISSING");
+  const description = !status
+    ? "Consultando a configuração..."
+    : !status.configured
+      ? `Avisos desligados. Falta configurar na Vercel: ${status.missing.join(", ")}.`
+      : `Cada pedido novo chega no WhatsApp ${status.storeAlertPhone}.${status.customerConfirmation ? " O cliente também recebe a confirmação." : ""}`;
+
+  return (
+    <article className="rounded-2xl border border-[#103d2c]/8 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-bold text-[#103d2c]">Pedidos no WhatsApp</h2>
+        {status ? (
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.configured ? "bg-[#e9f9ef] text-[#0f6b3a]" : "bg-[#fff4dc] text-[#8a6a26]"}`}>
+            {status.configured ? "LIGADO" : "DESLIGADO"}
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-2 text-sm leading-5 text-[#68756c]">{description}</p>
+      {templates.length > 0 ? (
+        <ul className="mt-3 space-y-1 text-xs text-[#40504a]">
+          {templates.map((template) => (
+            <li key={template.name}>
+              Modelo <strong>{template.name}</strong>: {whatsAppTemplateLabels[template.status] ?? template.status.toLowerCase()}
+              {template.rejectedReason ? ` (${template.rejectedReason})` : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {status?.templatesError ? <p className="mt-3 text-xs text-[#b42323]">{status.templatesError}</p> : null}
+      <div className="mt-4 grid gap-2">
+        {status?.canManageTemplates && missingTemplates ? (
+          <button type="button" disabled={busy} onClick={() => void run("create-templates")} className="min-h-11 rounded-xl bg-[#103d2c] px-4 text-sm font-bold text-white disabled:opacity-50">
+            Criar modelos na Meta
+          </button>
+        ) : null}
+        {status?.configured ? (
+          <button type="button" disabled={busy} onClick={() => void run("send-test")} className="min-h-11 rounded-xl bg-[#edf3ef] px-4 text-sm font-bold text-[#103d2c] transition hover:bg-[#d7a948] disabled:opacity-50">
+            Enviar teste para a loja
+          </button>
+        ) : null}
+      </div>
+      {message ? <p role="status" className="mt-3 text-sm text-[#103d2c]">{message}</p> : null}
+    </article>
   );
 }
 
